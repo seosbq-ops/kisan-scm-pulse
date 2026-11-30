@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KISAN SCM PULSE — 담당품목 조달 인텔리전스</title>
+<meta name="description" content="기산전자 구매·SCM 담당 품목(PCB·SMT 외주 / 구동 전장부품 / 보드 사급·수동소자 / 포장재·부자재) 전용 조달 시세·수급 대시보드" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#080d17; --bg-grad-1:#0d1729; --bg-grad-2:#080d17;
+    --card:#101a2b; --card-2:#142034; --card-3:#0c1523;
+    --line:#1d2b42; --line-soft:#16223a;
+    --txt:#e9eefb; --txt-2:#c3d0e6; --muted:#8ba0c0; --dim:#6d81a2;
+    --accent:#5b9dff; --accent-2:#22d3ee; --accent-soft:rgba(91,157,255,.14);
+    --up:#ffa64d; --up-soft:rgba(255,166,77,.13);
+    --down:#57b0ff; --down-soft:rgba(87,176,255,.13);
+    --flat:#93a6c4; --flat-soft:rgba(147,166,196,.13);
+    --warn:#ffd166; --warn-soft:rgba(255,209,102,.13);
+    --shadow:0 18px 40px -24px rgba(0,0,0,.9);
+    --radius:18px;
+  }
+  html[data-theme="light"]{
+    --bg:#f4f7fc; --bg-grad-1:#eef3fb; --bg-grad-2:#f7f9fd;
+    --card:#ffffff; --card-2:#f7faff; --card-3:#fbfcff;
+    --line:#e2e9f4; --line-soft:#edf1f8;
+    --txt:#0e1a2c; --txt-2:#243650; --muted:#5d6f8a; --dim:#7b8ba3;
+    --accent:#1f6feb; --accent-2:#0e9db5; --accent-soft:rgba(31,111,235,.09);
+    --up:#c2691a; --up-soft:rgba(194,105,26,.10);
+    --down:#1a6fc2; --down-soft:rgba(26,111,194,.10);
+    --flat:#5c6b82; --flat-soft:rgba(92,107,130,.10);
+    --warn:#9a6b00; --warn-soft:rgba(154,107,0,.10);
+    --shadow:0 16px 34px -26px rgba(16,34,64,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Pretendard Variable",Pretendard,"Inter",-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, var(--bg-grad-1), transparent 62%),
+      radial-gradient(900px 460px at 92% 0%, rgba(34,211,238,.08), transparent 58%),
+      var(--bg);
+    color:var(--txt);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1220px;margin:0 auto;padding:0 22px 72px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    backdrop-filter:blur(14px);
+    background:color-mix(in srgb, var(--bg) 78%, transparent);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .topbar-in{max-width:1220px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;gap:14px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .mark{
+    width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+    background:linear-gradient(140deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;color:#04101f;font-weight:800;font-size:15px;letter-spacing:-.5px;
+    box-shadow:0 8px 20px -10px rgba(91,157,255,.9);
+  }
+  .brand-txt{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .brand-txt b{font-size:14.5px;letter-spacing:.14em;font-weight:700;white-space:nowrap}
+  .brand-txt span{font-size:11.5px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:600;
+    padding:7px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--txt-2);background:var(--card-3);white-space:nowrap;
+  }
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 3px rgba(34,211,238,.16)}
+  .icon-btn{
+    width:36px;height:36px;border-radius:11px;border:1px solid var(--line);
+    background:var(--card-3);color:var(--txt-2);cursor:pointer;display:grid;place-items:center;
+    font-size:15px;transition:.18s;
+  }
+  .icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:38px 0 12px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:26px;align-items:end}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;
+    color:var(--accent);text-transform:uppercase;margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:2px}
+  h1{margin:0 0 12px;font-size:clamp(26px,3.4vw,40px);line-height:1.16;letter-spacing:-.025em;font-weight:800}
+  h1 em{font-style:normal;background:linear-gradient(96deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{margin:0;color:var(--txt-2);font-size:14.5px;max-width:62ch}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .meta-pill{
+    font-size:11.5px;color:var(--muted);border:1px solid var(--line);background:var(--card-3);
+    padding:6px 11px;border-radius:999px;
+  }
+  .hero-side{
+    border:1px solid var(--line);background:linear-gradient(160deg,var(--card-2),var(--card-3));
+    border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);
+  }
+  .hero-side h3{margin:0 0 12px;font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;font-weight:700}
+  .scope{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .scope li{display:flex;gap:9px;font-size:12.8px;color:var(--txt-2)}
+  .scope li b{color:var(--txt);font-weight:600}
+  .scope .no{color:var(--dim)}
+  .tick{flex:0 0 none;color:var(--accent-2);font-weight:700}
+
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0 6px}
+  .kpi{
+    position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);
+    background:linear-gradient(165deg,var(--card-2),var(--card));padding:16px 16px 14px;box-shadow:var(--shadow);
+  }
+  .kpi::after{content:"";position:absolute;inset:0 0 auto auto;width:90px;height:90px;background:radial-gradient(circle at 80% 0%,var(--accent-soft),transparent 70%)}
+  .kpi .k-label{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .kpi .k-value{font-family:"Inter",sans-serif;font-size:23px;font-weight:700;letter-spacing:-.02em;margin:9px 0 3px;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .kpi .k-value small{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .kpi .k-note{font-size:11.8px;color:var(--dim);line-height:1.45}
+  .dir{font-size:12px;font-weight:700;font-family:"Inter",sans-serif;padding:2px 7px;border-radius:7px;white-space:nowrap}
+  .dir.up{color:var(--up);background:var(--up-soft)}
+  .dir.down{color:var(--down);background:var(--down-soft)}
+  .dir.flat{color:var(--flat);background:var(--flat-soft)}
+  .dir.warn{color:var(--warn);background:var(--warn-soft)}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:30px 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{
+    border:1px solid var(--line);background:var(--card-3);color:var(--muted);
+    font-family:inherit;font-size:12.6px;font-weight:600;padding:9px 14px;border-radius:11px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;transition:.16s;
+  }
+  .tab:hover{color:var(--txt);border-color:var(--accent)}
+  .tab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .tab .n{font-family:"Inter",sans-serif;font-size:11px;opacity:.85}
+  .toolbar-right{margin-left:auto;font-size:12px;color:var(--dim)}
+  .toolbar-right b{color:var(--txt-2);font-family:"Inter",sans-serif}
+
+  /* ---------- panels ---------- */
+  .panel{
+    border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--card),var(--card-3));
+    box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden;
+  }
+  .panel-head{display:flex;align-items:flex-start;gap:14px;padding:20px 20px 16px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+  .p-ico{
+    width:40px;height:40px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:17px;
+    background:var(--accent-soft);border:1px solid var(--line);color:var(--accent);
+  }
+  .p-title{min-width:0;flex:1 1 320px}
+  .p-title h2{margin:0 0 5px;font-size:17px;letter-spacing:-.01em;font-weight:700;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .p-title .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);background:var(--card-3);padding:3px 8px;border-radius:7px}
+  .p-summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .stat{
+    font-size:11.5px;color:var(--txt-2);background:var(--card-2);border:1px solid var(--line);
+    padding:6px 10px;border-radius:10px;display:inline-flex;gap:7px;align-items:center;
+  }
+  .stat b{font-family:"Inter",sans-serif;font-weight:700;color:var(--txt)}
+
+  .rows{display:grid;gap:1px;background:var(--line-soft)}
+  .row{
+    background:var(--card);padding:15px 20px;display:grid;
+    grid-template-columns:minmax(200px,1.02fr) minmax(0,2.2fr);gap:8px 20px;align-items:start;transition:background .18s;
+  }
+  .row:hover{background:var(--card-2)}
+  .row-head{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .row-name{font-size:14px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .row-spec{font-size:11.6px;color:var(--dim);font-family:"Inter",sans-serif}
+  .row-body{min-width:0}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+  .badge{
+    font-size:11.3px;font-weight:600;padding:3px 9px;border-radius:8px;border:1px solid transparent;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .badge.price-up{color:var(--up);background:var(--up-soft);border-color:color-mix(in srgb,var(--up) 26%, transparent)}
+  .badge.price-down{color:var(--down);background:var(--down-soft);border-color:color-mix(in srgb,var(--down) 26%, transparent)}
+  .badge.price-flat{color:var(--flat);background:var(--flat-soft);border-color:color-mix(in srgb,var(--flat) 26%, transparent)}
+  .badge.lead{color:var(--txt-2);background:var(--card-3);border-color:var(--line)}
+  .badge.check{color:var(--warn);background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 26%, transparent)}
+  .row-note{margin:0;font-size:12.9px;color:var(--txt-2);line-height:1.6}
+  .row-src{margin-top:7px;font-size:11.2px;color:var(--dim);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .row-src span{color:var(--muted)}
+
+  /* ---------- actions ---------- */
+  .section-title{display:flex;align-items:baseline;gap:12px;margin:34px 0 14px;flex-wrap:wrap}
+  .section-title h2{margin:0;font-size:19px;letter-spacing:-.02em;font-weight:800}
+  .section-title p{margin:0;font-size:12.8px;color:var(--muted)}
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .action{
+    border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(160deg,var(--card-2),var(--card));
+    padding:17px 18px;display:flex;gap:14px;box-shadow:var(--shadow);
+  }
+  .a-num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+    font-family:"Inter",sans-serif;font-weight:700;font-size:13px;
+    background:var(--accent-soft);color:var(--accent);border:1px solid var(--line);
+  }
+  .a-body{min-width:0}
+  .a-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+  .a-body h3{margin:0;font-size:14.2px;font-weight:700;letter-spacing:-.01em}
+  .a-body p{margin:0;font-size:12.7px;color:var(--txt-2);line-height:1.6}
+  .a-why{margin-top:8px;font-size:11.4px;color:var(--dim)}
+  .prio{font-size:10.8px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:6px}
+  .prio.now{color:#ff8f6b;background:rgba(255,143,107,.14)}
+  .prio.week{color:var(--accent-2);background:rgba(34,211,238,.13)}
+  .prio.mon{color:var(--flat);background:var(--flat-soft)}
+
+  /* ---------- newsletter ---------- */
+  .nl{
+    margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    background:linear-gradient(150deg,var(--card-2),var(--card-3));box-shadow:var(--shadow);
+    display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:0;
+  }
+  .nl-info{padding:22px 22px 20px}
+  .nl-info h3{margin:0 0 8px;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .nl-info p{margin:0 0 14px;font-size:13px;color:var(--txt-2)}
+  .nl-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+  .nl-list li{font-size:12.6px;color:var(--txt-2);display:flex;gap:9px}
+  .nl-list b{color:var(--txt);font-weight:600}
+  .nl-meta{display:flex;gap:7px;flex-wrap:wrap}
+  .mock{border-left:1px solid var(--line-soft);padding:18px;background:var(--card-3)}
+  .mock-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .mock-head .m-title{font-size:12px;font-weight:700;letter-spacing:-.01em}
+  .mock-head .m-sub{font-size:10.6px;color:var(--dim);font-family:"Inter",sans-serif}
+  .mock-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 12px;margin-bottom:8px}
+  .mock-card .mc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .mock-card .mc-name{font-size:11.6px;font-weight:700}
+  .mock-card .mc-line{font-size:10.9px;color:var(--dim);line-height:1.5}
+  .mock-foot{font-size:10.4px;color:var(--dim);text-align:center;margin-top:10px}
+
+  /* ---------- sources ---------- */
+  .sources{margin-top:34px;border-top:1px solid var(--line-soft);padding-top:20px}
+  .sources h3{margin:0 0 12px;font-size:13px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;font-weight:700}
+  .src-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:9px}
+  .src{display:flex;gap:9px;font-size:11.8px;color:var(--txt-2);border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;background:var(--card-3)}
+  .src .d{color:var(--dim);font-family:"Inter",sans-serif;flex:0 0 auto}
+  .disclaimer{margin-top:18px;font-size:11.4px;color:var(--dim);line-height:1.7;border-left:2px solid var(--line);padding-left:12px}
+  .hidden{display:none !important}
+
+  @media (max-width:1000px){
+    .hero{grid-template-columns:1fr;align-items:start}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .actions{grid-template-columns:1fr}
+    .nl{grid-template-columns:1fr}
+    .mock{border-left:none;border-top:1px solid var(--line-soft)}
+  }
+  @media (max-width:680px){
+    .wrap{padding:0 14px 56px}
+    .topbar-in{padding:11px 14px;gap:10px}
+    .brand-txt b{font-size:12.6px;letter-spacing:.1em}
+    .brand-txt span{display:none}
+    .chip.hide-sm{display:none}
+    .hero{padding:26px 0 8px;gap:18px}
+    .kpis{grid-template-columns:1fr;gap:10px;margin-top:18px}
+    .row{grid-template-columns:1fr;gap:10px;padding:14px 15px}
+    .panel-head{padding:16px 15px 13px}
+    .toolbar{margin-top:22px}
+    .toolbar-right{margin-left:0;width:100%}
+    .src-grid{grid-template-columns:1fr}
+    .section-title h2{font-size:17px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="mark">KS</div>
+      <div class="brand-txt">
+        <b>KISAN SCM PULSE</b>
+        <span>기산전자 구매·SCM · 담당품목 조달 인텔리전스</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="chip hide-sm"><span class="dot"></span>매일 09:00 뉴스레터 발송</span>
+      <span class="chip">2026.11.30 (월)</span>
+      <button class="icon-btn" id="themeBtn" aria-label="라이트/다크 테마 전환" title="라이트/다크 전환">◐</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Procurement Intelligence · 2026-11-30 12:50 KST</div>
+      <h1>내가 사는 품목만,<br /><em>오늘 발주 판단에 필요한 것</em>만.</h1>
+      <p class="lede">
+        PCB·SMT 외주, 구동 전장부품, 보드 사급·수동소자, 포장재·부자재 — 담당 4대 품목군의 시세·리드타임·공급 리스크를
+        오늘(11/30) 확인된 공개 자료 기준으로 정리했습니다. 거시 환율·금속 선물·일반 반도체 뉴스는 다른 브리핑에 맡기고 여기서는 다루지 않습니다.
+      </p>
+      <div class="hero-meta">
+        <span class="meta-pill">SMT 외주 2사 · PCB ASS'Y 296종</span>
+        <span class="meta-pill">모터·솔레노이드 협력사 8곳</span>
+        <span class="meta-pill">수동소자·커넥터·센서</span>
+        <span class="meta-pill">포장재 4곳</span>
+      </div>
+    </div>
+    <aside class="hero-side">
+      <h3>이 대시보드의 경계</h3>
+      <ul class="scope">
+        <li><span class="tick">✓</span><span><b>담당 품목 조달</b> — 원판·자석·모터·수동소자·포장 원자재의 가격과 납기</span></li>
+        <li><span class="tick">✓</span><span><b>외주·사급 구조</b> — 씨에스엠·엠제이텍 가공, 무상 사급 부품 수급</span></li>
+        <li><span class="no">✕</span><span class="no">환율(USD/CNY/JPY/EUR), 금·은·구리·팔라듐 선물</span></li>
+        <li><span class="no">✕</span><span class="no">글로벌 반도체·AI 서버·메모리 업황 일반 뉴스</span></li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="kpis" aria-label="핵심 지표">
+    <div class="kpi">
+      <div class="k-label">CCL 수입단가 <span class="dir up">▲ 70.7% YoY</span></div>
+      <div class="k-value">$25,277<small>/t · 3Q26</small></div>
+      <div class="k-note">전년 동기 $14,808. 2분기(+40.5%)에 이어 상승폭 확대. 납기 2~4주 → 최대 6개월.</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">4층 PCB 가격 <span class="dir up">▲ 10~15% QoQ</span></div>
+      <div class="k-value">Q4 2026<small>· 전자급 유리섬유 부족</small></div>
+      <div class="k-note">두산 유리섬유 매입단가 1~3분기 7,335원/m, 전년 대비 +41.2%.</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">MLCC 리드타임 <span class="dir warn">━ 최장 52주</span></div>
+      <div class="k-value">40주<small>AI서버 · 균형 12주</small></div>
+      <div class="k-note">9월 30주 → 11/23 40주. 범용 20주, 고용량 평균 24주(연초 +8주).</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">골판지 원지 <span class="dir down">▼ 1.9% QoQ</span></div>
+      <div class="k-value">401,761<small>원/t · 3Q26</small></div>
+      <div class="k-note">판가는 소폭 하락, 원료(펄프·고지)와 2027년 1월 인상 예고는 상방 압력.</div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist" aria-label="품목군 필터">
+      <button class="tab" role="tab" data-filter="all" aria-selected="true">전체 <span class="n">4</span></button>
+      <button class="tab" role="tab" data-filter="pcb" aria-selected="false">PCB·SMT 외주 <span class="n">6</span></button>
+      <button class="tab" role="tab" data-filter="motion" aria-selected="false">구동 전장부품 <span class="n">5</span></button>
+      <button class="tab" role="tab" data-filter="passive" aria-selected="false">수동소자·커넥터·센서 <span class="n">4</span></button>
+      <button class="tab" role="tab" data-filter="pack" aria-selected="false">포장재·부자재 <span class="n">5</span></button>
+    </div>
+    <div class="toolbar-right">표시 중 <b id="visCount">4</b> / 4 품목군 · 기준일 <b>2026-11-30</b></div>
+  </div>
+
+  <!-- ================= 1. PCB · SMT 외주 ================= -->
+  <section class="panel cat-card" data-cat="pcb" aria-labelledby="pcb-h">
+    <div class="panel-head">
+      <div class="p-ico" aria-hidden="true">▤</div>
+      <div class="p-title">
+        <h2 id="pcb-h">PCB · SMT 외주 <span class="dir up">▲ 상승</span></h2>
+        <div class="tags">
+          <span class="tag">FR-4</span><span class="tag">CCL</span><span class="tag">프리프레그</span>
+          <span class="tag">솔더페이스트</span><span class="tag">씨에스엠</span><span class="tag">엠제이텍</span>
+        </div>
+      </div>
+      <div class="p-summary">
+        <span class="stat">원판 <b>+70.7%</b> YoY</span>
+        <span class="stat">고급 CCL <b>+8~10%</b> (11월 말)</span>
+        <span class="stat">범용 FR-4 <b>-5~8%</b></span>
+      </div>
+    </div>
+    <div class="rows">
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">CCL · 동박적층판</div>
+          <div class="row-spec">수입단가 / 3Q26</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ +70.7% YoY</span>
+            <span class="badge lead">납기 2~4주 → 최대 6개월</span>
+          </div>
+          <p class="row-note">3분기 국내 CCL 수입단가 톤당 2만5,277달러. 해외 주요 CCL 7개사가 상반기에만 10~30% 인상했고, 국내 PCB사는 5~6개월분 재고를 선확보하는 상황. AI용 고다층 기판이 물량을 흡수해 범용 공급 여력이 줄었습니다.</p>
+          <div class="row-src"><span>한국경제TV</span>·2026-11-04 / <span>알파경제</span>·2026-11-30</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">등급별 분화 <span class="badge check">분리 대응</span></div>
+          <div class="row-spec">M8↑ vs 범용 FR-4 / 11월 말</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ 고급 CCL +8~10%</span>
+            <span class="badge price-down">▼ 범용 FR-4 -5~8%</span>
+          </div>
+          <p class="row-note">7월 이후 1년 만에 처음으로 상·하단이 갈렸습니다. M8 이상은 11월 말 8~10% 추가 인상(부족률 40%→20%), 범용은 ㎡당 수십 위안 인하. 표준 FR-4 대판은 연초 100위안 → 10월 240위안까지 올랐던 기준선이 꺾이는 중입니다.</p>
+          <div class="row-src"><span>FPC정보망(채널 조사)</span>·2026-11-27 · 회사 공식 공지 아님</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">전자급 유리섬유 · 프리프레그</div>
+          <div class="row-spec">원재료 매입단가 / 1~3분기</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ +41.2% YoY</span>
+            <span class="badge check">공급부족 2027 상반기까지</span>
+          </div>
+          <p class="row-note">두산 유리섬유 평균 매입단가 7,335원/m(2024년 대비 +79.2%). 닛토보가 범용 생산을 줄이고 AI용 특수품으로 전환, 전자산업협회는 "2028년 중반 이전 완화 어려움"으로 전망. 저가 범용 원판의 추가 인하와 고급 원판의 추가 인상이 동시에 갈 수 있는 구조입니다.</p>
+          <div class="row-src"><span>뉴스1/파이낸셜뉴스</span>·2026-11-30</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">PCB 리드타임 (국내·중국)</div>
+          <div class="row-spec">외주 발주 리스크</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge lead">국내 20주+</span>
+            <span class="badge lead">중국 고급 6개월+</span>
+            <span class="badge lead">CCL 4~6개월</span>
+          </div>
+          <p class="row-note">중국 기준 전통 오더 납기가 8주 → 20주로 늘었고, 일부 고급 PCB는 6개월 이상(최장 30개월 사례 보도). 국내도 4층 PCB 가격이 4분기 10~15% 올라 납기·단가 협상 여지가 줄었습니다.</p>
+          <div class="row-src"><span>EET-China</span>·2026-11-04 / <span>트렌드포스·뉴스1</span>·2026-11-30</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">솔더페이스트 · 주석</div>
+          <div class="row-spec">SMT 부자재 / 원가</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ 주석 $5만/t대 유지</span>
+            <span class="badge lead">원가 중 주석 60%+</span>
+          </div>
+          <p class="row-note">주석 월평균이 2024년 톤당 3만 달러 → 2026년 5월 이후 5만 달러대로 올라선 상태가 유지. 솔더 제조사는 저은(SAC) 합금·재생 주석으로 원가를 낮추는 중이라, 페이스트 견적은 주석 연동 조항 유무를 먼저 확인해야 합니다.</p>
+          <div class="row-src"><span>그로쓰리서치</span>·2026-11-09 / <span>JJY Tinsolder</span>·2026-08-24</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">씨에스엠 · 엠제이텍 가공</div>
+          <div class="row-spec">SMT 외주 2사 / PCB ASS'Y 296종</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge check">단가·납기 공시 없음 — 확인 필요</span>
+            <span class="badge lead">원판가 전가 구간</span>
+          </div>
+          <p class="row-note">두 사의 가공 단가·가동률에 대한 공개 보도는 오늘 확인되지 않았습니다(공개 자료 없음). 판단 근거는 원판 쪽입니다 — CCL·FR-4 조달가와 납기가 외주 가공비·납기로 시차를 두고 전가되므로, 다음 정기 협의에서 ① 원판 재고 커버리지 ② 4분기 원판가 전가 요청 여부 ③ S1_BASE/LOWER·A9 계열 우선순위를 확인하는 것이 실무적으로 유효합니다.</p>
+          <div class="row-src"><span>자체 판단</span>·근거: 상단 CCL·FR-4 항목</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. 구동 전장부품 ================= -->
+  <section class="panel cat-card" data-cat="motion" aria-labelledby="motion-h">
+    <div class="panel-head">
+      <div class="p-ico" aria-hidden="true">◉</div>
+      <div class="p-title">
+        <h2 id="motion-h">구동 전장부품 <span class="dir up">▲ 상승</span></h2>
+        <div class="tags">
+          <span class="tag">NdFeB 자석</span><span class="tag">Dy·Tb 희토류</span><span class="tag">BLDC·스테핑</span>
+          <span class="tag">솔레노이드·스윙셀렉터</span><span class="tag">냉각팬·엔코더</span>
+        </div>
+      </div>
+      <div class="p-summary">
+        <span class="stat">PrNd <b>732,200</b> 위안/t</span>
+        <span class="stat">Dy 중국 외 <b>≈16배</b></span>
+        <span class="stat">자석 = 모터 원가 <b>25~30%</b></span>
+      </div>
+    </div>
+    <div class="rows">
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">PrNd 산화물 (경희토류)</div>
+          <div class="row-spec">중국 내 / 11-23</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ +6,300위안/t (일간)</span>
+            <span class="badge price-up">▲ 저점 대비 +18%</span>
+          </div>
+          <p class="row-note">732,200위안/t, PrNd 금속 888,200위안/t. 생산업체 재고 확보·저가 물량 축소·연말 재고 보충이 겹쳐 반등. 12월 풍력 설치 집중으로 NdFeB 수요가 연중 최고 수준에 도달하는 구간과 겹칩니다.</p>
+          <div class="row-src"><span>SMM</span>·2026-11-23 / <span>SMM 모터 컨퍼런스</span>·2026-11-27</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">Dy · Tb (중희토류)</div>
+          <div class="row-spec">중국 외 FOB / 11-30</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ Tb +60$/kg</span>
+            <span class="badge price-up">▲ Dy +5$/kg</span>
+            <span class="badge check">중국 외 Dy ≈16배</span>
+          </div>
+          <p class="row-note">Dy 산화물 FOB 302~354$/kg, Tb 산화물 FOB 1,214~1,290$/kg. 로테르담 현물 Dy는 3,300~4,200$/kg으로 중국 내(270~330$/kg)의 약 16배. 고보자력 등급(SH·UH·EH) 원료비가 표준 등급의 4.9배까지 벌어지는 구조입니다.</p>
+          <div class="row-src"><span>SMM 중국 외 주간</span>·2026-11-30 / <span>Benchmark·Radial Magnets</span>·2026-11-20</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">중국 수출통제 일정</div>
+          <div class="row-spec">규제 / 유예 만료 D-41</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge check">유예 2027-01-10까지 연장</span>
+            <span class="badge check">Dy·Tb 함유 자석은 건별 허가</span>
+          </div>
+          <p class="row-note">11월 9일 중국 상무부가 2025년 10월 조치의 유예를 2027년 1월 10일로 연장했습니다(폐지 아님). 2025년 4월 공고 18호의 7개 중·중희토류 사전허가제는 이번 유예 대상이 아니라 Dy·Tb를 함유한 NdFeB 자석은 지금도 건별 허가·통관 질의 대상입니다. 등급 데이터시트(N42SH 등)에는 조성이 없어 허가 대상 여부를 서류로 판별하기 어렵습니다.</p>
+          <div class="row-src"><span>Radial Magnets</span>·2026-11-20 / <span>Nami Tech Solutions</span>·2026-11-05</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">모터 리드타임 · 소싱 구조</div>
+          <div class="row-spec">BLDC·스테핑·기어드</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge lead">중국 표준 4~6주</span>
+            <span class="badge lead">스테핑 표준 30일</span>
+            <span class="badge flat">━ 가격: 중국산 30~40% 저가</span>
+          </div>
+          <p class="row-note">구매팀이 단일 수출공장 → 지역 조립·버퍼 재고·현지 구성으로 이동 중입니다. 대금·관세·인증이 걸린 만큼 "어디서 조립·시험·인증됐는지"를 발주 전 문서로 확인하는 관행이 강화. Moons·동밍 등 중국 공급사 가격 경쟁력은 유지되나 사이트 변경 시 재승인이 필요합니다.</p>
+          <div class="row-src"><span>Global Logistics Update</span>·2026-11-23 / <span>Mordor Intelligence</span>·2026-09-11</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">솔레노이드 · 스윙셀렉터 · 팬 · 엔코더</div>
+          <div class="row-spec">엠닉스·모션테크날로지 외</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge check">공개 시세 없음 — 확인 필요</span>
+            <span class="badge lead">자석 원가 연동 품목</span>
+          </div>
+          <p class="row-note">솔레노이드·스윙셀렉터(엠닉스), 엔코더(광전자·세주), 냉각팬의 공개 시세는 오늘 확인되지 않았습니다. 자석이 원가의 큰 축인 만큼 PrNd·Dy 흐름과 2027-01-10 유예 만료를 기준으로 1분기 단가 협의 시점을 앞당기는 판단이 필요합니다.</p>
+          <div class="row-src"><span>자체 판단</span>·근거: 상단 희토류·모터 항목</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. 보드 사급 · 수동소자 ================= -->
+  <section class="panel cat-card" data-cat="passive" aria-labelledby="passive-h">
+    <div class="panel-head">
+      <div class="p-ico" aria-hidden="true">◫</div>
+      <div class="p-title">
+        <h2 id="passive-h">보드 사급 · 수동소자 <span class="dir warn">━ 공급자 우위</span></h2>
+        <div class="tags">
+          <span class="tag">MLCC</span><span class="tag">칩저항·인덕터</span><span class="tag">커넥터</span>
+          <span class="tag">IR/UV 센서</span><span class="tag">LED</span><span class="tag">OSC·크리스탈</span>
+        </div>
+      </div>
+      <div class="p-summary">
+        <span class="stat">삼성전기 <b>52주</b></span>
+        <span class="stat">직납 판가 <b>+10~30%</b></span>
+        <span class="stat">유통 품절 <b>7→9개</b></span>
+      </div>
+    </div>
+    <div class="rows">
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">MLCC 리드타임</div>
+          <div class="row-spec">메이커별 / 11월</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge lead">삼성전기 52주</span>
+            <span class="badge lead">Murata 40주+</span>
+            <span class="badge lead">TDK 40~48주+</span>
+            <span class="badge lead">Taiyo 30~45주</span>
+          </div>
+          <p class="row-note">범용은 9월 18주대에서 11월 20주 내외로 수렴, 고용량은 평균 24주(연초 대비 +8주), AI서버용은 40주(9월 30주). 11월에는 일본 3사가 추가로 납기를 늘려 상승이 전 구간으로 번졌습니다.</p>
+          <div class="row-src"><span>메리츠증권 MLCC 트래커</span>·2026-11-17 / <span>iM증권</span>·2026-11-25</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">MLCC 판가 · 품절</div>
+          <div class="row-spec">직납·유통 / 4Q</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ 직납 +10~30%</span>
+            <span class="badge price-up">▲ 소비자용 +25~30%</span>
+            <span class="badge check">10uF/0402·22uF/0603 재품절</span>
+          </div>
+          <p class="row-note">삼성전기 3분기 누적 ASP +21.4%. Digi-Key 표본 품절이 7→9개로 늘었고, 10월 재입고된 범용 2종이 한 달 만에 다시 품절되며 "입고 미정"으로 바뀌었습니다. 유통 호가는 보합인데 물량만 통제되는 국면 — 현물가보다 배정 물량 확보가 관건입니다.</p>
+          <div class="row-src"><span>iM증권·이투데이</span>·2026-11-25 / <span>머니투데이</span>·2026-11-17</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">커넥터 (연호·몰렉스·히로세)</div>
+          <div class="row-spec">정품 대리점 vs 유통</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge lead">대리점 3개월~1년</span>
+            <span class="badge lead">유통 2~3주</span>
+            <span class="badge price-up">▲ 배선기구 PPI +3.5%</span>
+          </div>
+          <p class="row-note">공인 대리점은 보증·기술지원 대신 MOQ가 크고 납기가 3개월 이상(길면 1년). 유통은 재고품 2~3주지만 관세·환율·표시 납기와 실제 수령일 차이를 감안해야 합니다. 양산 품목은 대리점, 긴급·품귀는 유통으로 나누는 기준이 유효합니다.</p>
+          <div class="row-src"><span>OK COMPONENTS 구매 가이드</span>·2026-11-06 / <span>IndexBox</span>·2026-11-01</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">IR/UV 센서 · LED · OSC</div>
+          <div class="row-spec">광전자·카오스·이포마이크로 외</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge check">품목별 공개 시세 없음 — 확인 필요</span>
+            <span class="badge price-up">▲ LED용 4층 PCB +10~15%</span>
+          </div>
+          <p class="row-note">IR센서(광전자 직거래), UV/PD/TR(카오스–오디텍 대리점), OSC·X-TAL(이포마이크로)은 메이커 직거래·대리점 구조라 공개 시세가 없습니다. 다만 이들 부품이 실장되는 LED·광모듈용 4층 PCB 가격이 4분기 10~15% 올라 보드 원가는 우상향입니다.</p>
+          <div class="row-src"><span>트렌드포스·뉴스1</span>·2026-11-30 / <span>담당품목 MASTER</span> 거래선 기준</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. 포장재 · 부자재 ================= -->
+  <section class="panel cat-card" data-cat="pack" aria-labelledby="pack-h">
+    <div class="panel-head">
+      <div class="p-ico" aria-hidden="true">▣</div>
+      <div class="p-title">
+        <h2 id="pack-h">포장재 · 부자재 <span class="dir warn">━ 인상 예고</span></h2>
+        <div class="tags">
+          <span class="tag">골판지 원지</span><span class="tag">펄프·고지</span><span class="tag">PE폼(LDPE)</span>
+          <span class="tag">EPS</span><span class="tag">카톤·스티커</span>
+        </div>
+      </div>
+      <div class="p-summary">
+        <span class="stat">원지 <b>401,761</b> 원/t</span>
+        <span class="stat">펄프 <b>$760</b>/t</span>
+        <span class="stat">EPS <b>+18.2%</b> YoY</span>
+      </div>
+    </div>
+    <div class="rows">
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">골판지 원지 · 원단 · 상자</div>
+          <div class="row-spec">국내 제지사 실적 기준 / 3Q26</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-down">▼ 원지 -1.9% QoQ</span>
+            <span class="badge price-up">▲ 원단 +2.8%</span>
+            <span class="badge price-up">▲ 상자 +2.4%</span>
+          </div>
+          <p class="row-note">대림제지 3분기 골판지용 원지 401,761원/t(2분기 409,713), 골판지원단 444원/㎡, 골판지상자 557원/㎡. 원지는 소폭 내렸지만 가공품 판가는 올라 원가 전가가 진행 중입니다. 국내 고지 141원/kg(2분기 144).</p>
+          <div class="row-src"><span>대림제지 분기보고서</span>·2026-11-16</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">펄프 (SBHK)</div>
+          <div class="row-spec">수입 펄프 / 10월 말</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ $600 → $760/t</span>
+            <span class="badge price-up">▲ 연 최대 +15.6%</span>
+          </div>
+          <p class="row-note">2025년 12월 톤당 600달러 → 2026년 10월 말 760달러. 무림페이퍼 펄프 단가도 81.1만 → 85.3만원/t으로 5.2% 상승. 제조원가에서 펄프 비중이 50%에 달해 원지 인상 압력의 근원입니다.</p>
+          <div class="row-src"><span>아시아경제</span>·2026-11-03 / 2026-11-20</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">2027년 1월 인상 예고</div>
+          <div class="row-spec">국내외 제지사 / 발표분</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ 2027-01부터 개정</span>
+            <span class="badge price-up">▲ 중국 원지 +50위안/t</span>
+          </div>
+          <p class="row-note">렌고(10/13)·도카이(11/4)·오지(11/5)가 2027년 1월부터 골판지 관련 제품 가격 개정을 표명. 중국 주룡(나인드래곤즈)은 11월 상순 취안저우·충칭 등에서 골심지·라이너를 톤당 50위안 인상. 한솔제지는 다음 달 초 일반지 13%·모조지 10% 인상을 거래처에 통보했습니다(인쇄용지, 포장 원지와 별개 라인이나 원료·운임 압력은 공통).</p>
+          <div class="row-src"><span>紙・パルプ・包装インテリジェンス</span>·2026-11-10 / <span>아시아경제</span>·2026-11-20</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">PE폼(LDPE) · PP</div>
+          <div class="row-spec">석유화학 공급가 / 11월</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ 국내 PE +15만원/t</span>
+            <span class="badge price-up">▲ 유럽 LDPE +1.0% w/w</span>
+          </div>
+          <p class="row-note">국내 4대 석유화학이 11월 들어 일제히 공급가 인상(LG화학 10/19 시작 → 롯데케미칼·금호석유화학 → 한화솔루션 11/2 PE 톤당 15만원). 유럽 LDPE film은 €1,407/t으로 주간 +1.0%. 중동 정세로 원료·운임 변동성이 커 되레 최근 유가 하락은 협상 카드가 될 수 있습니다.</p>
+          <div class="row-src"><span>SBS Biz</span>·2026-11-12 / <span>PlasticPortal(myCEPPI)</span>·2026-11-18</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-name">EPS · 스티로폼</div>
+          <div class="row-spec">국내 생산자물가 / 10월</div>
+        </div>
+        <div class="row-body">
+          <div class="badges">
+            <span class="badge price-up">▲ PS수지 +21.6% YoY</span>
+            <span class="badge price-up">▲ 발포제품 +18.2% YoY</span>
+          </div>
+          <p class="row-note">폴리스티렌수지 생산자물가지수 전년 동월 대비 21.6%, 폴리스티렌발포제품(EPS) 18.2% 상승(2020=100). 일피에스테크놀로지·일석공업사 견적은 스티렌 계열 원료 연동 여부를 확인해 4분기 물량을 미리 잠그는 편이 유리합니다.</p>
+          <div class="row-src"><span>GData 품목별 생산자물가</span>·2026-11-27(10월 기준)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 액션 ================= -->
+  <div class="section-title">
+    <h2>오늘의 조달 액션 포인트</h2>
+    <p>11/30 기준 · 위 데이터에서 바로 도출되는 실행 항목</p>
+  </div>
+  <section class="actions">
+    <article class="action">
+      <div class="a-num">1</div>
+      <div class="a-body">
+        <div class="a-top"><h3>FR-4는 범용·고급을 분리해 발주</h3><span class="prio now">이번 주</span></div>
+        <p>범용 FR-4는 11월 말부터 5~8% 인하 흐름이니 12월 물량은 인하 재협상, 고급(M8↑) CCL은 8~10% 추가 인상 전에 1~2개월 선확보.</p>
+        <div class="a-why">근거: FPC정보망 2026-11-27 채널 조사 · 등급별 등락 첫 분화</div>
+      </div>
+    </article>
+    <article class="action">
+      <div class="a-num">2</div>
+      <div class="a-body">
+        <div class="a-top"><h3>원판 재고 커버리지 확인</h3><span class="prio now">이번 주</span></div>
+        <p>CCL 납기가 최대 6개월로 늘었습니다. 씨에스엠·엠제이텍에 ① 원판 재고 주수 ② S1_BASE/LOWER·A9 계열 우선순위 ③ 4분기 원판가 전가 요청 여부를 서면 확인.</p>
+        <div class="a-why">근거: 한국경제TV 2026-11-04 · 국내 PCB사 5~6개월 재고 확보 사례</div>
+      </div>
+    </article>
+    <article class="action">
+      <div class="a-num">3</div>
+      <div class="a-body">
+        <div class="a-top"><h3>장납기 MLCC 2차 소스 견적</h3><span class="prio week">2주 내</span></div>
+        <p>삼성전기 52주 · 범용 10uF/0402·22uF/0603 유통 품절(입고 미정). BOM에서 52주 품목을 뽑아 Murata·Taiyo·Yageo 대체품 견적과 배정 물량을 동시에 요청.</p>
+        <div class="a-why">근거: 메리츠증권 2026-11-17 · iM증권 2026-11-25</div>
+      </div>
+    </article>
+    <article class="action">
+      <div class="a-num">4</div>
+      <div class="a-body">
+        <div class="a-top"><h3>자석 등급별 수출허가 여부 서면 확인</h3><span class="prio week">2주 내</span></div>
+        <p>Dy·Tb 함유 NdFeB(고보자력 SH·UH·EH)는 중국 유예와 무관하게 건별 허가 대상. 자석·모터 공급사에 조성(Composition) 자료와 허가 대상 여부를 문서로 요청하고, 2027-01-10 전 물량 계획을 확정.</p>
+        <div class="a-why">근거: Radial Magnets 2026-11-20 · Nami TS 2026-11-05 · SMM 2026-11-30</div>
+      </div>
+    </article>
+    <article class="action">
+      <div class="a-num">5</div>
+      <div class="a-body">
+        <div class="a-top"><h3>포장재 1월 인상 전 4분기 물량 잠금</h3><span class="prio mon">12월 초</span></div>
+        <p>2027년 1월부터 원지 가격 개정이 예고되고 펄프·LDPE·PS가 동반 상승. 주연팩·제일포장산업·일석공업사·이피에스테크놀로지에 12월~1월 물량 견적을 지금 받아 인상 전 단가로 확정.</p>
+        <div class="a-why">근거: 紙・パルプ・包装 인텔리전스 2026-11-10 · SBS Biz 2026-11-12 · 생산자물가 2026-10</div>
+      </div>
+    </article>
+    <article class="action">
+      <div class="a-num">6</div>
+      <div class="a-body">
+        <div class="a-top"><h3>솔더페이스트 견적 조건 재확인</h3><span class="prio mon">모니터링</span></div>
+        <p>주석이 톤당 5만 달러대에서 유지. 페이스트 견적에 주석(LME) 연동 조항이 있는지, 없다면 인상 요청 시점과 폭을 미리 확인해 두면 협상이 빠릅니다.</p>
+        <div class="a-why">근거: 그로쓰리서치 2026-11-09 · JJY 2026-08-24</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= 뉴스레터 ================= -->
+  <div class="section-title">
+    <h2>내일 아침 09:00, 메일로 받는 브리핑</h2>
+    <p>ChatGPT 예약 작업 → 하이웍스 <b>seo.beomkyu@kisane.com</b> 수신</p>
+  </div>
+  <section class="nl">
+    <div class="nl-info">
+      <h3>HTML 카드형 뉴스레터 <span class="dir warn">09:00 KST</span></h3>
+      <p>이 대시보드와 같은 4대 품목군 구성을 매일 아침 메일 한 통으로 받습니다. 환율·금속 선물·일반 반도체 뉴스는 넣지 않습니다.</p>
+      <ul class="nl-list">
+        <li><span class="tick">1</span><span><b>오늘의 핵심 요약</b> — 3줄, 결론 먼저</span></li>
+        <li><span class="tick">2</span><span><b>품목군 카드 4장</b> — 시세 배지(▲▼━) + 리드타임 배지 + 코멘트 + 출처·기준일</span></li>
+        <li><span class="tick">3</span><span><b>오늘의 조달 액션</b> — 지금 발주·협상할 항목과 근거</span></li>
+        <li><span class="tick">4</span><span><b>데이터 카드</b> — 기준일, "확인 필요" 항목, 전일 대비 변화</span></li>
+      </ul>
+      <div class="nl-meta">
+        <span class="meta-pill">매일 09:00</span>
+        <span class="meta-pill">발신 seo.beomkyu@kisane.com</span>
+        <span class="meta-pill">제목 [시세동향] YYYY-MM-DD</span>
+      </div>
+    </div>
+    <div class="mock" aria-label="뉴스레터 미리보기">
+      <div class="mock-head">
+        <div>
+          <div class="m-title">기산전자 구매 조달 인텔리전스</div>
+          <div class="m-sub">2026-12-01 (화) · 09:00 KST</div>
+        </div>
+        <span class="dir flat">미리보기</span>
+      </div>
+      <div class="mock-card">
+        <div class="mc-top"><span class="mc-name">① PCB · SMT 외주</span><span class="badge price-up">▲ 고급 CCL +8~10%</span></div>
+        <div class="mc-line">범용 FR-4는 인하, 고급은 인상 — 등급 분리 발주 · 리드타임 20주+</div>
+      </div>
+      <div class="mock-card">
+        <div class="mc-top"><span class="mc-name">② 구동 전장부품</span><span class="badge price-up">▲ PrNd +18%(저점比)</span></div>
+        <div class="mc-line">Dy 중국 외 16배 · 유예 2027-01-10 · 자석 등급별 허가 확인</div>
+      </div>
+      <div class="mock-card">
+        <div class="mc-top"><span class="mc-name">③ 보드 사급 · 수동소자</span><span class="badge price-flat">━ 52주 유지</span></div>
+        <div class="mc-line">MLCC 장납기 · 커넥터 대리점 3개월~1년 · 유통 2~3주</div>
+      </div>
+      <div class="mock-card">
+        <div class="mc-top"><span class="mc-name">④ 포장재 · 부자재</span><span class="badge price-up">▲ 2027-01 인상 예고</span></div>
+        <div class="mc-line">원지 401,761원/t · 펄프 $760 · EPS +18.2% YoY</div>
+      </div>
+      <div class="mock-foot">오늘의 조달 액션 4건 ↓ · 데이터 기준일·출처 카드</div>
+    </div>
+  </section>
+
+  <!-- ================= 출처 ================= -->
+  <section class="sources">
+    <h3>오늘 확인한 자료 (2026-11-30 기준)</h3>
+    <div class="src-grid">
+      <div class="src"><span class="d">11-30</span><span>뉴스1·파이낸셜뉴스 — AI가 범용 유리섬유까지, 4층 PCB 10~15% 상승</span></div>
+      <div class="src"><span class="d">11-30</span><span>알파경제·엄브렐라리서치 — CCL 수입단가 70.7%↑, 납기 최대 6개월</span></div>
+      <div class="src"><span class="d">11-30</span><span>SMM — 중국 외 희토류 주간: NdPr·Tb·Dy FOB 상승</span></div>
+      <div class="src"><span class="d">11-27</span><span>FPC정보망 — 고급 CCL 인상·범용 FR-4 인하 분화(채널 조사)</span></div>
+      <div class="src"><span class="d">11-27</span><span>SMM 모터 컨퍼런스 — 영구자석이 모터 원가 25~30%</span></div>
+      <div class="src"><span class="d">11-25</span><span>iM증권·이투데이 — MLCC 리드타임·판가·품절(10uF/0402 등)</span></div>
+      <div class="src"><span class="d">11-23</span><span>SMM — PrNd 산화물 732,200위안/t</span></div>
+      <div class="src"><span class="d">11-23</span><span>Global Logistics Update — 하이브리드 스테핑 모터 지역 소싱 전환</span></div>
+      <div class="src"><span class="d">11-20</span><span>Radial Magnets — 중국 유예 2027-01-10 연장, Dy 16배</span></div>
+      <div class="src"><span class="d">11-17</span><span>메리츠증권 — MLCC 트래커(삼성전기 52주, Murata 40주+)</span></div>
+      <div class="src"><span class="d">11-16</span><span>대림제지 분기보고서 — 원지 401,761원/t, 상자 557원/㎡</span></div>
+      <div class="src"><span class="d">11-12</span><span>SBS Biz — 국내 PE 공급가 인상(한화솔루션 +15만원/t)</span></div>
+      <div class="src"><span class="d">11-10</span><span>紙・パルプ・包装 인텔리전스 — 2027-01 원지 가격 개정, 주룡 +50위안</span></div>
+      <div class="src"><span class="d">11-09</span><span>그로쓰리서치 — 주석 5만달러대, 솔더 원가 구조</span></div>
+      <div class="src"><span class="d">11-06</span><span>OK COMPONENTS — 커넥터 구매 경로별 납기·MOQ 비교</span></div>
+      <div class="src"><span class="d">11-05</span><span>Nami Tech Solutions — 자석 3품목 수출허가 판별</span></div>
+      <div class="src"><span class="d">11-04</span><span>한국경제TV — CCL 70% 폭등, 5~6개월 재고 확보</span></div>
+      <div class="src"><span class="d">11-04</span><span>EET-China — 중국 PCB 리드타임 20주~30개월, CCL 4~6개월</span></div>
+      <div class="src"><span class="d">11-03</span><span>아시아경제 — 펄프 SBHK 600→760달러/t</span></div>
+      <div class="src"><span class="d">10월</span><span>GData 생산자물가 — PS수지 +21.6%, EPS +18.2% YoY</span></div>
+    </div>
+    <p class="disclaimer">
+      본 대시보드는 공개 자료(언론·증권리서치·업계 조사·공시)를 기준일과 함께 정리한 조달 참고자료입니다. 시세는 거래처·수량·등급·결제조건에 따라 달라지며 실제 계약 단가를 대체하지 않습니다.
+      공개 보도가 확인되지 않은 항목(씨에스엠·엠제이텍 가공 단가, 솔레노이드·팬·엔코더·IR/UV 센서 시세)은 "확인 필요"로 표시했습니다.
+      환율·금속 선물·일반 반도체 뉴스는 Market Pulse KR 브리핑에서, 이 문서는 기산전자 구매 담당 품목에 한정합니다.
+    </p>
+  </section>
+</div>
+
+<script>
+  // 품목군 필터
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.cat-card'));
+  var visCount = document.getElementById('visCount');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var f = tab.getAttribute('data-filter');
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+      var n = 0;
+      panels.forEach(function (p) {
+        var show = (f === 'all' || p.getAttribute('data-cat') === f);
+        p.classList.toggle('hidden', !show);
+        if (show) n++;
+      });
+      visCount.textContent = String(n);
+    });
+  });
+
+  // 테마 전환 (기본 다크, 선택 유지)
+  var themeBtn = document.getElementById('themeBtn');
+  var root = document.documentElement;
+  try {
+    var saved = localStorage.getItem('ksp.theme');
+    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  } catch (e) {}
+  themeBtn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    themeBtn.textContent = next === 'dark' ? '◐' : '☀';
+    try { localStorage.setItem('ksp.theme', next); } catch (e) {}
+  });
+  themeBtn.textContent = root.getAttribute('data-theme') === 'dark' ? '◐' : '☀';
+</script>
+</body>
+</html>
